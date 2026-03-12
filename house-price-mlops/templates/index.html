@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>House Price Prediction</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 16px;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 36px 32px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .4);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 4px;
+            color: #f1f5f9;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: .85rem;
+            color: #94a3b8;
+            margin-bottom: 28px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: .82rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 2px;
+        }
+
+        .hint {
+            font-size: .7rem;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        input[type="number"] {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #f1f5f9;
+            font-size: .95rem;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        input[type="number"]::placeholder {
+            color: #475569;
+        }
+
+        input[type="number"]:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .15);
+        }
+
+        .btn {
+            grid-column: 1 / -1;
+            margin-top: 10px;
+            padding: 13px;
+            background: #3b82f6;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .btn:hover {
+            background: #2563eb;
+        }
+
+        .result {
+            margin-top: 24px;
+            text-align: center;
+            padding: 22px;
+            border-radius: 12px;
+            background: #0f172a;
+            border: 1px solid #334155;
+        }
+
+        .result .label {
+            font-size: .8rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 6px;
+        }
+
+        .result .price {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #22c55e;
+        }
+
+        .result.error .price {
+            color: #ef4444;
+            font-size: 1rem;
+        }
+
+        .sample-btn {
+            grid-column: 1 / -1;
+            padding: 8px;
+            background: transparent;
+            color: #64748b;
+            font-size: .8rem;
+            border: 1px dashed #334155;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: color .2s, border-color .2s;
+        }
+
+        .sample-btn:hover {
+            color: #94a3b8;
+            border-color: #475569;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>🏠 House Price Prediction</h1>
+        <p class="subtitle">California Housing Dataset — Linear Regression Model</p>
+
+        <form method="POST" id="predForm">
+            <div class="form-grid">
+                {% for f in feature_info %}
+                <div class="field">
+                    <label for="{{ f.key }}">{{ f.label }}</label>
+                    <span class="hint">{{ f.hint }}</span>
+                    <input type="number" step="any" id="{{ f.key }}" name="{{ f.key }}"
+                        placeholder="e.g. {{ f.example }}" value="{{ values[f.key] }}" required />
+                </div>
+                {% endfor %}
+
+                <button type="button" class="sample-btn" onclick="fillSample()">
+                    Fill sample values
+                </button>
+                <button class="btn" type="submit">Predict Price</button>
+            </div>
+        </form>
+
+        {% if prediction is not none %}
+        <div class="result {% if prediction == 'error' %}error{% endif %}">
+            {% if prediction == 'error' %}
+            <p class="label">Error</p>
+            <p class="price">Please enter valid numbers for all fields.</p>
+            {% else %}
+            <p class="label">Estimated House Value</p>
+            <p class="price">${{ "{:,.2f}".format(prediction) }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Pre-fill form with sample values from the first row of the dataset
+        function fillSample() {
+            const samples = {
+        {% for f in feature_info %}
+            "{{ f.key }}": "{{ f.example }}"{% if not loop.last %}, {% endif %}
+            {% endfor %}
+        };
+        for (const [key, val] of Object.entries(samples)) {
+            document.getElementById(key).value = val;
+        }
+    }
+    </script>
+</body>
+
+</html>
